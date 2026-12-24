@@ -48,11 +48,16 @@ INVARIANTS
   nothing.
 - **STANDARD.md, conformance/ and conformance-controls/ are VENDORED VERBATIM** from
   mas-bandwidth/serialize (tools/revendor.sh <tag>); the spec-sync and corpus-sync CI jobs
-  fail on drift. This library implements FORMAT VERSION 2.0: the wire carries only
+  fail on drift. This library implements FORMAT VERSION 2.1: the wire carries only
   integers and bytes, and every value has exactly one encoding. TestConformanceCorpus runs
   every corpus vector through the read stream, requires each refusal's REASON, and never
   computes an expectation of its own; TestConformanceControls holds one sabotaged reader
   per refusal rule to exactly its conformance-controls/<rule>.expected list.
+- **Format 2.1 (2026-12-24)**: int_relative's bounded tiers hold exactly 4, 16, 256, 4096
+  and 65536 values (2-5, 6-21, 22-277, 278-4373, 4374-69909), one bit less each than
+  format 2.0. Nothing else on the wire changed; release v2.2.0 carries it.
+  TestIntRelativeTiers holds every width. Do not confuse it with release v2.1.0, which
+  carried format 2.0.
 - **Format 2.0 (2026-10-22)**: float/double are finite only (refused on read AND write as
   ErrNonFiniteFloat; -0 and subnormals bit exact); a non-finite compressed float decode is
   refused, and a declaration whose top decodes to inf panics on write; wstring is GONE;
@@ -203,7 +208,7 @@ Nightly (`23 6 * * *`, and `workflow_dispatch`): every per-commit job except
 actions/cache. Dependabot bumps action versions weekly.
 
 Nightly conformance (`.github/workflows/nightly-conformance.yml`, `47 5 * * *`, and
-`workflow_dispatch`): a functional test on our fleet runners. It builds the C/C++
+`workflow_dispatch`): a functional test on a GitHub-hosted runner. It builds the C/C++
 reference at mas-bandwidth/serialize main, certifies its corpus with the reference's own
 ctest, then runs `^TestConformance` with `SERIALIZE_CONFORMANCE_ROOT` pointed at that
 checkout instead of the vendored copy, and fails on any drift. Dispatch with
@@ -249,7 +254,8 @@ uniform rules U1 to U16 (read declarations refuse). v2.1.1 the 2.1.1 rulings: U9
 and measure misuse panics, nothing latches), U6, U15 CopyString. v2.1.2 a flush ends the
 write (U11: a write after a partial flush panics on WriteStream and BitWriter), the read
 side compressed float declaration refusal, Reject/Fail reach a wrapped read stream, the
-cppcompat pin at v2.1.4; same wire. Release order is release-check.yml's: dispatch it on main
+cppcompat pin at v2.1.4; same wire. v2.2.0 format 2.1: int_relative's bounded tiers one
+bit narrower, a wire change, cppcompat pin at v2.3.0. Release order is release-check.yml's: dispatch it on main
 at the release commit, green, THEN tag (the tag push is the publish), then prime the proxy. Tags up
 to v1.2.3 predate the rename and declare the goserialize module path, so they are
 not fetchable as serialize.go — v1.3.0 is the first valid version of the new path

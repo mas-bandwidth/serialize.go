@@ -591,7 +591,7 @@ func (s *ReadStream) Fail(reason Refusal) error {
 // rather than reappearing as a negative value.
 //
 // The absolute tier is canonical too: one that carries a current in the domain, above
-// previous and no more than 69914 above it — a difference a bounded tier takes — fails
+// previous and no more than 69909 above it — a difference a bounded tier takes — fails
 // with ErrNonCanonical, because the writer always takes the first tier that fits and
 // the absolute encoding is a second encoding of that value. The domain and ordering
 // rule comes first, so a current outside the domain is ErrValueOutOfRange whatever its

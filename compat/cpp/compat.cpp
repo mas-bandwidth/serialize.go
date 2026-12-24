@@ -4,15 +4,17 @@
     PR: each side writes its stream to a file, the two files must be byte identical,
     and each side must read the other's file back to the exact values.
 
-    Download serialize.h (v2.1.4) from github.com/mas-bandwidth/serialize into this
+    Download serialize.h (v2.3.0) from github.com/mas-bandwidth/serialize into this
     directory, then build and run:
 
-        curl -O https://raw.githubusercontent.com/mas-bandwidth/serialize/v2.1.4/serialize.h
+        curl -O https://raw.githubusercontent.com/mas-bandwidth/serialize/v2.3.0/serialize.h
         c++ -O2 -std=c++17 -Wall -o compat compat.cpp
         ./compat write cpp.bin && ./compat read cpp.bin
 
-    The pin is v2.1.4, the same release ci.yml downloads, and it never moves
-    backwards past the floors underneath it. It must be at least v2.0.0, the first
+    The pin is v2.3.0, the same release ci.yml downloads, and it never moves
+    backwards past the floors underneath it. It must be at least v2.3.0, the first
+    release implementing format version 2.1: int_relative's bounded tiers are each a
+    bit narrower, and relativeFar rides one. It must be at least v2.0.0, the first
     release implementing format version 2.0: wstring is gone and serialize_end is
     new, and this harness uses both facts. It must be at least v1.7.0, the C++
     release whose writer forces the intermediate rounding in compressed_float: the

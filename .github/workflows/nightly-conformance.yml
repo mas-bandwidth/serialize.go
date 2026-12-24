@@ -1,6 +1,6 @@
 name: nightly conformance
 
-# THIS PORT AGAINST THE CURRENT C/C++ DATA, EVERY NIGHT, ON OUR OWN MACHINES.
+# THIS PORT AGAINST THE CURRENT C/C++ DATA, EVERY NIGHT.
 #
 # The per-commit tier checks the vendored corpus, and corpus-sync diffs that copy
 # against upstream. Neither proves the port still agrees with what the C/C++
@@ -45,9 +45,9 @@ permissions:
 jobs:
   conformance:
     name: port against upstream C/C++ conformance data
-    # Use self-hosted nightly runners. Toolchains are installed inside the job
-    # by pinned setup actions, so no machine's global state changes.
-    runs-on: [self-hosted, Linux, X64, nightly]
+    # cmake and Go come in with the job through pinned setup actions; the C++
+    # compiler is the image's.
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
       NEGATIVE_CONTROL: ${{ inputs.negative_control && 'true' || 'false' }}
