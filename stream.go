@@ -280,18 +280,19 @@ const (
 // intRelativeBuckets are the difference buckets used by SerializeIntRelative. Each bucket
 // costs one signal bit plus the bits required for its [min,max] range; differences past
 // the last bucket fall back to an absolute 32 bit value.
+// Each holds exactly a power of two values, so its payload wastes no bit (format 2.1).
 var intRelativeBuckets = [...]struct{ min, max uint32 }{
-	{2, 6},
-	{7, 23},
-	{24, 280},
-	{281, 4377},
-	{4378, intRelativeBoundedMax},
+	{2, 5},
+	{6, 21},
+	{22, 277},
+	{278, 4373},
+	{4374, intRelativeBoundedMax},
 }
 
 // intRelativeBoundedMax is the largest difference a bounded int_relative tier carries.
 // The absolute tier carries only differences above it: an absolute tier carrying one at
 // or below it is non canonical, and the reader refuses it.
-const intRelativeBoundedMax = 69914
+const intRelativeBoundedMax = 69909
 
 // float32BitsAreFinite reports whether a float32 bit pattern is a finite value: its
 // exponent field is not all ones, which is what NaN with any payload and both

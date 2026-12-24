@@ -861,6 +861,61 @@ func TestIntRelativeValidation(t *testing.T) {
 	}
 }
 
+// TestIntRelativeTiers holds every tier to its exact width (STANDARD.md int_relative,
+// format 2.1): each bounded tier holds exactly a power of two values, so every
+// difference up to the first absolute one costs its tier's bits and no more, on the
+// write and on the measure, and round trips. One value too many in a tier costs that
+// tier a bit (format 2.0 did, in all five), and one too few moves its neighbour, so
+// either goes red here.
+func TestIntRelativeTiers(t *testing.T) {
+	tiers := []struct {
+		last int32
+		bits int64
+	}{{1, 1}, {5, 4}, {21, 7}, {277, 12}, {4373, 17}, {69909, 22}, {69910, 38}}
+	const previous = 1000
+	buffer := make([]byte, 8)
+	tier := 0
+	for difference := int32(1); difference <= 69910; difference++ {
+		if difference > tiers[tier].last {
+			tier++
+		}
+		want := tiers[tier].bits
+		current := previous + difference
+
+		writeStream := NewWriteStream(buffer)
+		if err := writeStream.SerializeIntRelative(previous, &current); err != nil {
+			t.Fatalf("difference %d: write failed: %v", difference, err)
+		}
+		writeStream.Flush()
+		if got := writeStream.BitsProcessed(); got != want {
+			t.Fatalf("difference %d: wrote %d bits, want %d", difference, got, want)
+		}
+
+		measureStream := NewMeasureStream()
+		if err := measureStream.SerializeIntRelative(previous, &current); err != nil {
+			t.Fatalf("difference %d: measure failed: %v", difference, err)
+		}
+		if got := measureStream.BitsProcessed(); got != want {
+			t.Fatalf("difference %d: measured %d bits, want %d", difference, got, want)
+		}
+
+		readStream := NewReadStream(writeStream.Data())
+		var value int32
+		if err := readStream.SerializeIntRelative(previous, &value); err != nil {
+			t.Fatalf("difference %d: read failed: %v", difference, err)
+		}
+		if err := readStream.SerializeEnd(); err != nil {
+			t.Fatalf("difference %d: end failed: %v", difference, err)
+		}
+		if value != current {
+			t.Fatalf("difference %d: read %d, want %d", difference, value, current)
+		}
+	}
+	if tier != len(tiers)-1 {
+		t.Fatalf("reached tier %d of %d", tier, len(tiers)-1)
+	}
+}
+
 func TestCompressedFloatValidation(t *testing.T) {
 	// a malicious packet can encode integer values above maxIntegerValue in the bit
 	// headroom. reads must reject them.
@@ -1090,7 +1145,7 @@ func goldenWireSerialize(stream Stream, data *goldenWireData) error {
 }
 
 // goldenWireBytes are the whole message STANDARD.md prints under "The whole message",
-// format version 2.0: 106 bytes, the same bytes the C++ serialize library's golden
+// format version 2.1: 106 bytes, the same bytes the C++ serialize library's golden
 // test pins and the corpus carries as message-golden-whole. Those bytes come from a
 // writer written from the document alone (tools/conformance in the C++ repository),
 // so this pin is Go, C++ and the document agreeing. Under format 1.1 the message
@@ -1099,7 +1154,7 @@ var goldenWireBytes = []byte{
 	0x5D, 0xDA, 0xF7, 0xE6, 0xD5, 0x77, 0xDF, 0x56, 0xEF, 0x9F, 0x75, 0x19,
 	0x52, 0xBC, 0xDA, 0x0F, 0x49, 0x40, 0xF4, 0x55, 0x55, 0x55, 0x55, 0x55,
 	0x55, 0x55, 0xFF, 0xFC, 0xD1, 0x48, 0xE0, 0x59, 0xD1, 0x48, 0xC0, 0x7B,
-	0xF3, 0x6A, 0xE2, 0x59, 0xD1, 0x48, 0x84, 0xB7, 0x06, 0xDE, 0xAD, 0xBE,
+	0xF3, 0x6A, 0xE2, 0x59, 0xD1, 0x48, 0x84, 0xBA, 0x06, 0xDE, 0xAD, 0xBE,
 	0xEF, 0xCA, 0xFE, 0x01, 0x06, 0x67, 0x6F, 0x6C, 0x64, 0x65, 0x6E, 0x06,
 	0xE7, 0xA2, 0x81, 0xE7, 0x9F, 0xB3, 0xC0, 0x60, 0x00, 0x80, 0xA2, 0x7C,
 	0xFC, 0xEC, 0x26, 0xCB, 0xFF, 0xFF, 0x4B, 0x1D, 0x1F, 0xEF, 0xD2, 0x1A,

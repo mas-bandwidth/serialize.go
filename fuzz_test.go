@@ -491,17 +491,17 @@ func buildFuzzReadStreamFaultCases() []fuzzReadFaultCase {
 		ws.SerializeBits(&raw, 7)
 	})
 
-	// step 4: int_relative(100) non-canonical (7 zero tag bits select the 32-bit absolute tier, followed by absolute=101 -> ErrNonCanonical)
+	// step 4: int_relative(100) non-canonical (6 zero tag bits select the 32-bit absolute tier, followed by absolute=101 -> ErrNonCanonical)
 	makeFault("step_4_int_relative_non_canonical", 4, ErrNonCanonical, func(ws *WriteStream) {
 		prefix := uint32(0)
-		ws.SerializeBits(&prefix, 7)
+		ws.SerializeBits(&prefix, 6)
 		absVal := uint32(101)
 		ws.SerializeBits(&absVal, 32)
 	})
-	// step 4: int_relative(100) out of range (7 zero tag bits select the 32-bit absolute tier, followed by absolute=50 <= previous -> ErrValueOutOfRange)
+	// step 4: int_relative(100) out of range (6 zero tag bits select the 32-bit absolute tier, followed by absolute=50 <= previous -> ErrValueOutOfRange)
 	makeFault("step_4_int_relative_out_of_range", 4, ErrValueOutOfRange, func(ws *WriteStream) {
 		prefix := uint32(0)
-		ws.SerializeBits(&prefix, 7)
+		ws.SerializeBits(&prefix, 6)
 		absVal := uint32(50)
 		ws.SerializeBits(&absVal, 32)
 	})
